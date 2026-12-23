@@ -43,12 +43,31 @@ def api(url):
     return json.loads(urllib.request.urlopen(r).read())
 
 
+def bg_holiday_events(tmin, tmax):
+    """Празниците на български директно от bg.bulgarian#holiday календара —
+    той замества англоезичния без двусмислица по дати."""
+    q = ("/calendar/v3/calendars/bg.bulgarian%%23holiday%%40group."
+         "v.calendar.google.com/events?timeMin=%s&timeMax=%s"
+         "&singleEvents=true&orderBy=startTime&maxResults=60" % (tmin, tmax))
+    try:
+        return [{"t": e["start"].get("date", e["start"].get("dateTime")),
+                 "what": e.get("summary", "(празник)")[:80],
+                 "cal": "Празници в България", "where": ""}
+                for e in api(q)["items"]]
+    except Exception:
+        return []
+
+
 def cal_events(days=7):
     now = datetime.datetime.now(TZ)
     tmin = now.strftime("%Y-%m-%dT%H:%M:%S%z")
     tmax = (now + datetime.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%S%z")
-    out = []
+    bgmap = bg_holiday_events(urllib.parse.quote_plus(tmin),
+                              urllib.parse.quote_plus(tmax))
+    out = list(bgmap)
     for c in api("/calendar/v3/users/me/calendarList?maxResults=50")["items"]:
+        if c["summary"] == "Holidays in Bulgaria":
+            continue  # подменен от българския вариант по-горе
         if not c.get("summary", "").strip():
             continue
         q = ("/calendar/v3/calendars/%s/events?timeMin=%s&timeMax=%s"
@@ -65,7 +84,24 @@ def cal_events(days=7):
                         "cal": c["summary"][:40],
                         "where": e.get("location", "")[:40]})
     out.sort(key=lambda x: x["t"])
-    return out[:60]
+    seen = set()
+    ded = []
+    for e in out:  # празници на един ден се сливат в ред
+        if e["cal"] == "Празници в България":
+            k = ("bg", e["t"][:10])
+            if k in seen:
+                for d in ded:
+                    if d["cal"] == "Празници в България" and d["t"][:10] == e["t"][:10]:
+                        d["what"] += " · " + e["what"]
+                continue
+            seen.add(k)
+        else:
+            k = (e["t"][:10], e["what"])
+            if k in seen:
+                continue
+            seen.add(k)
+        ded.append(e)
+    return ded[:60]
 
 
 def people():
