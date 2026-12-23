@@ -111,8 +111,15 @@ const dleft=x=>{ // days to deadline
   const c=d<0?" Просрочено "+(-d)+" дн.":(d===0?" Днес!":" Още "+d+" дн.");
   const cls=d<3?"near":d<10?"mid":"";
   return '<span class="due '+cls+'">'+c+'</span>';};
+function eff(x){ // най-тежкото състояние между задача и подточки (правило 23.12)
+  const w={"блокирала":4,"чака":3,"в_ход":2,"незапочнала":1,"приключена":0};
+  let s=x.fields["статус"]||"незапочнала";
+  for(const b of x.subs){const t=(b.fields["статус"]||"").split(" ")[0];
+    if(w[t]!==undefined&&w[t]>w[s])s=t;}
+  if(x.total&&x.ready===x.total)s="приключена";
+  return s;}
 function card(x,subsOpen){
-  const st=x.fields["статус"]||"незапочнала";
+  const st=eff(x);
   let s='<div class="card '+st+'" data-txt="'+esc(x.id+" "+x.title)+'">'+dleft(x)+
     '<span class="t"><span class="id">'+x.id+'</span>'+esc(x.title)+
     '</span><span class="badge b-'+st+'">'+(STM[st]||st)+'</span>'+
@@ -161,8 +168,8 @@ document.getElementById("day").innerHTML=
 // ——— ТАБЛО ———
 document.getElementById("board").innerHTML='<div class="kan">'+STS.map(st=>
  '<div class="col"><h3>'+STM[st]+' · '+
- D.tasks.filter(x=>(x.fields["статус"]||"незапочнала")===st).length+'</h3>'+
- D.tasks.filter(x=>(x.fields["статус"]||"незапочнала")===st).map(x=>card(x,false)).join("")+
+ D.tasks.filter(x=>eff(x)===st).length+'</h3>'+
+ D.tasks.filter(x=>eff(x)===st).map(x=>card(x,false)).join("")+
  '</div>').join("")+'</div>';
 // ——— ПРОЕКТИ ———
 document.getElementById("proj").innerHTML=D.tasks.map(x=>card(x,true)).join("");
