@@ -86,8 +86,8 @@ def build_data():
 
 if __name__ == "__main__":
     d = build_data()
-    json.dump(d, open("web/data.json", "w", encoding="utf-8"), ensure_ascii=False,
+    json.dump(d, open("docs/data.json", "w", encoding="utf-8"), ensure_ascii=False,
               indent=1)
-    open("web/data.js", "w", encoding="utf-8").write(
+    open("docs/data.js", "w", encoding="utf-8").write(
         "window.DATA=" + json.dumps(d, ensure_ascii=False) + ";")
     print("tasks", len(d["tasks"]), "| waits", len(d["waits"]))

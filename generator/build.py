@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import mockup  # парсърът на TASKS.md е вече написан и валидиран
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WEB = os.path.join(HERE, "..", "web")
+WEB = os.path.join(HERE, "..", "docs")
 TOKEN = os.path.expandvars(r"C:/Users/Admin/AppData/Local/hermes/google_token.json")
 PEOPLE = r"H:/My Drive/ADMINISTRATIVNI/CURRENT/PEOPLE.md"
 TZ = datetime.timezone(datetime.timedelta(hours=2))
