@@ -9,8 +9,8 @@
 :root{
   --bg:#0b0e14; --panel:#141926; --panel2:#1a2130; --line:#252d40;
   --tx:#e7eaf2; --dim:#8b93a7;
-  --ok:#3fbf7f; --run:#e0a63c; --wait:#5b8def; --bad:#e05252; --idle:#5a6275;
-  --brand:#56c8d8;
+  --ok:#3ee87f; --run:#f5d33f; --wait:#4da3ff; --bad:#ff5f5f; --idle:#5a6275;
+  --brand:#5ab8ff;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);
@@ -41,11 +41,11 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim)
 .card .meta{color:var(--dim);font-size:13px;margin-top:3px}
 .badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;
   font-weight:600;margin-left:6px;float:right}
-.b-в_ход{background:#3a2f14;color:var(--run);border:1px solid #5b4a20}
+.b-в_ход{background:rgba(245,211,63,.13);color:var(--run);border:1px solid rgba(245,211,63,.35)}
 .b-незапочнала{background:#262c3b;color:var(--idle);border:1px solid #39415a}
-.b-чака{background:#182742;color:#8fb2ff;border:1px solid #2a4370}
-.b-блокирала{background:#41171a;color:#ff8f8f;border:1px solid #66272c}
-.b-приключена{background:#12331f;color:var(--ok);border:1px solid #1e5132}
+.b-чака{background:rgba(77,163,255,.13);color:var(--wait);border:1px solid rgba(77,163,255,.35)}
+.b-блокирала{background:rgba(255,95,95,.12);color:var(--bad);border:1px solid rgba(255,95,95,.38)}
+.b-приключена{background:rgba(62,232,127,.12);color:var(--ok);border:1px solid rgba(62,232,127,.35)}
 .card.в_ход{border-left-color:var(--run)} .card.незапочнала{border-left-color:var(--idle)}
 .card.чака{border-left-color:var(--wait)} .card.блокирала{border-left-color:var(--bad)}
 .card.приключена{border-left-color:var(--ok)}
@@ -55,16 +55,16 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim)
 .bar i{display:block;height:100%;background:var(--ok);border-radius:4px}
 .subs{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;
   font-size:13.5px;color:var(--dim)}
-.subs div{padding:3px 0} .subs .sid{color:#7f8db3;margin-right:6px}
-.subs .готово{color:var(--ok)} .subs .blocked{color:#ff8f8f} .subs .waiting{color:#8fb2ff}
+.subs div{padding:3px 0} .subs .sid{color:var(--dim);margin-right:6px}
+.subs .готово{color:var(--ok)} .subs .blocked{color:var(--bad)} .subs .waiting{color:var(--wait)}
 .kan{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
 .col{min-width:270px;flex:1;background:var(--panel2);border:1px solid var(--line);
   border-radius:14px;padding:10px;scroll-snap-align:start}
 .col h3{margin:2px 4px 10px;font-size:13px;letter-spacing:1px;text-transform:uppercase;
   color:var(--dim)} .col .card{margin:6px 0}
-.red{background:#2a1416;border:1px solid #5b2429;border-radius:14px;padding:12px 14px;
-  margin:12px 0}
-.red b{color:#ff8f8f}
+.red{background:rgba(255,95,95,.07);border:1px solid rgba(255,95,95,.4);border-radius:14px;
+  padding:12px 14px;margin:12px 0}
+.red b{color:var(--bad)}
 .ev{display:flex;gap:12px;align-items:center;background:var(--panel);
   border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:6px 0}
 .ev .d{font-weight:700;color:var(--brand);min-width:44px;text-align:center;font-size:13px}
