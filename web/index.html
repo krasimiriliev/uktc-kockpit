@@ -116,7 +116,7 @@ const STM={"незапочнала":"Незапочнали","в_ход":"В х�
   "блокирала":"Блокирали","приключена":"Готово"};
 document.getElementById("today").textContent=T;
 document.getElementById("foot").textContent=
-  "генерирано "+T+" · източник TASKS.md v3.1 · данните за календара са примерни";
+  "генерирано "+T+" · източник TASKS.md v3.1 · календар: Google, само четене";
 const esc=s=>(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
 const dleft=x=>{ // days to deadline
   const d=x.due; if(d===null||d===undefined)return"";
@@ -172,10 +172,13 @@ document.getElementById("day").innerHTML=
    redList.map(w=>"· "+w.sid+" — "+esc(w.desc.slice(0,60))).join("<br>")+'</div>':"")+
  '<h2>Дедлайни до 45 дни</h2>'+(soon.length?soon.map(x=>card(x)).join(""):
    '<div class="warn">няма</div>')+
- '<h2>Календар · следващите дни</h2>'+
- '<div class="ev"><span class="d">днес</span><span>Курс по безпилотни апарати — 18:00–20:30, 209</span></div>'+
- '<div class="ev"><span class="d">27.12</span><span>Изход 15:00 — хижа Звезди</span></div>'+
- '<div class="warn">Календар: Google Calendar, само четене (примерни реда в мокъпа).</div>'+
+ '<h2>Календар · следващите 7 дни</h2>'+
+ ((D.events||[]).map(e=>{const d=e.t.slice(0,10),hm=(e.t.slice(11,16)==="00:00"
+   ?"":e.t.slice(11,16)+" · ");
+   return '<div class="ev"><span class="d">'+d.slice(8,10)+'.'+d.slice(5,7)+
+   '</span><span>'+hm+esc(e.what)+(e.where?" — "+esc(e.where):"")+
+   '<span class="meta" style="display:block;font-size:11.5px">'+esc(e.cal)+
+   '</span></span></div>';}).join("")||'<div class="warn">няма събития</div>')+
  '<h2>Чакаме от</h2>'+waitsList();
 // ——— ТАБЛО ———
 document.getElementById("board").innerHTML='<div class="kan">'+STS.map(st=>
