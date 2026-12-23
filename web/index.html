@@ -26,6 +26,10 @@ nav button{background:var(--panel);border:1px solid var(--line);color:var(--dim)
   border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer}
 nav button.on{background:#1d2740;color:var(--tx);border-color:#33415e}
 main{padding:12px 12px 90px;max-width:1080px;margin:0 auto}
+#legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:8px 4px 2px;
+  font-size:12.5px;color:var(--dim)}
+#legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;
+  vertical-align:-1px}
 section{display:none} section.on{display:block}
 h2{font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);
   margin:20px 2px 8px}
@@ -89,6 +93,14 @@ footer{color:#39415a;text-align:center;font-size:12px;padding:18px}
   <button data-v="res">Ресурси</button>
 </nav>
 <main>
+  <div id="legend">
+    <span><i style="background:var(--idle)"></i>незапочнала</span>
+    <span><i style="background:var(--run)"></i>в ход</span>
+    <span><i style="background:var(--wait)"></i>чакаме</span>
+    <span><i style="background:var(--bad)"></i>блокирала</span>
+    <span><i style="background:var(--ok)"></i>готово</span>
+    <span>цвят = най-тежкото състояние сред подточките</span>
+  </div>
   <section id="day" class="on"></section>
   <section id="board"></section>
   <section id="proj"></section>
