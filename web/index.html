@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0e14">
+<title>UKTC Кокпит</title>
+<style>
+:root{
+  --bg:#0b0e14; --panel:#141926; --panel2:#1a2130; --line:#252d40;
+  --tx:#e7eaf2; --dim:#8b93a7;
+  --ok:#3fbf7f; --run:#e0a63c; --wait:#5b8def; --bad:#e05252; --idle:#5a6275;
+  --brand:#56c8d8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);
+  font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0d1119ee;backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center}
+header .logo{font-weight:700;color:var(--brand);letter-spacing:.3px;white-space:nowrap}
+header .date{color:var(--dim);font-size:13px;white-space:nowrap}
+header input{flex:1;min-width:60px;background:var(--panel);border:1px solid var(--line);
+  color:var(--tx);border-radius:10px;padding:7px 12px;outline:none;font-size:14px}
+nav{display:flex;gap:6px;padding:10px 12px 0;flex-wrap:wrap}
+nav button{background:var(--panel);border:1px solid var(--line);color:var(--dim);
+  border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer}
+nav button.on{background:#1d2740;color:var(--tx);border-color:#33415e}
+main{padding:12px 12px 90px;max-width:1080px;margin:0 auto}
+section{display:none} section.on{display:block}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);
+  margin:20px 2px 8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:10px 14px;display:flex;flex-direction:column;gap:2px;min-width:86px}
+.chip b{font-size:22px;font-weight:700}
+.chip span{font-size:12px;color:var(--dim)}
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--idle);
+  border-radius:14px;padding:12px 14px;margin:8px 0}
+.card .t{font-weight:600}
+.card .id{color:var(--brand);font-weight:700;margin-right:8px}
+.card .meta{color:var(--dim);font-size:13px;margin-top:3px}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;
+  font-weight:600;margin-left:6px;float:right}
+.b-в_ход{background:#3a2f14;color:var(--run);border:1px solid #5b4a20}
+.b-незапочнала{background:#262c3b;color:var(--idle);border:1px solid #39415a}
+.b-чака{background:#182742;color:#8fb2ff;border:1px solid #2a4370}
+.b-блокирала{background:#41171a;color:#ff8f8f;border:1px solid #66272c}
+.b-приключена{background:#12331f;color:var(--ok);border:1px solid #1e5132}
+.card.в_ход{border-left-color:var(--run)} .card.незапочнала{border-left-color:var(--idle)}
+.card.чака{border-left-color:var(--wait)} .card.блокирала{border-left-color:var(--bad)}
+.card.приключена{border-left-color:var(--ok)}
+.due{float:right;font-size:13px;color:var(--dim)} .due.near{color:var(--bad);font-weight:700}
+.due.mid{color:var(--run)}
+.bar{height:6px;background:#232b3e;border-radius:4px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:4px}
+.subs{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;
+  font-size:13.5px;color:var(--dim)}
+.subs div{padding:3px 0} .subs .sid{color:#7f8db3;margin-right:6px}
+.subs .готово{color:var(--ok)} .subs .blocked{color:#ff8f8f} .subs .waiting{color:#8fb2ff}
+.kan{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+.col{min-width:270px;flex:1;background:var(--panel2);border:1px solid var(--line);
+  border-radius:14px;padding:10px;scroll-snap-align:start}
+.col h3{margin:2px 4px 10px;font-size:13px;letter-spacing:1px;text-transform:uppercase;
+  color:var(--dim)} .col .card{margin:6px 0}
+.red{background:#2a1416;border:1px solid #5b2429;border-radius:14px;padding:12px 14px;
+  margin:12px 0}
+.red b{color:#ff8f8f}
+.ev{display:flex;gap:12px;align-items:center;background:var(--panel);
+  border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:6px 0}
+.ev .d{font-weight:700;color:var(--brand);min-width:44px;text-align:center;font-size:13px}
+.warn{color:var(--dim);font-size:12px;margin-top:4px}
+footer{color:#39415a;text-align:center;font-size:12px;padding:18px}
+@media (max-width:640px){
+  header .date{display:none} h2{margin-top:16px}
+  main{padding:10px 8px 90px} .card{padding:11px 12px}
+}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">⬢ UKTC Кокпит</span><span class="date" id="today"></span>
+  <input id="q" placeholder="търсене по текст или номер…" autocomplete="off">
+</header>
+<nav id="tabs">
+  <button data-v="day" class="on">Денят</button>
+  <button data-v="board">Табло</button>
+  <button data-v="proj">Проекти</button>
+  <button data-v="people">Хора</button>
+  <button data-v="res">Ресурси</button>
+</nav>
+<main>
+  <section id="day" class="on"></section>
+  <section id="board"></section>
+  <section id="proj"></section>
+  <section id="people"></section>
+  <section id="res"></section>
+</main>
+<footer id="foot"></footer>
+<script src="data.js"></script>
+<script>
+const D=window.DATA, T=D.generated;
+const STS=["незапочнала","в_ход","чака","блокирала","приключена"];
+const STM={"незапочнала":"Незапочнали","в_ход":"В ход","чака":"Чакаме",
+  "блокирала":"Блокирали","приключена":"Готово"};
+document.getElementById("today").textContent=T;
+document.getElementById("foot").textContent=
+  "генерирано "+T+" · източник TASKS.md v3.1 · данните за календара са примерни";
+const esc=s=>(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const dleft=x=>{ // days to deadline
+  const d=x.due; if(d===null||d===undefined)return"";
+  const c=d<0?" Просрочено "+(-d)+" дн.":(d===0?" Днес!":" Още "+d+" дн.");
+  const cls=d<3?"near":d<10?"mid":"";
+  return '<span class="due '+cls+'">'+c+'</span>';};
+function card(x,subsOpen){
+  const st=x.fields["статус"]||"незапочнала";
+  let s='<div class="card '+st+'" data-txt="'+esc(x.id+" "+x.title)+'">'+dleft(x)+
+    '<span class="t"><span class="id">'+x.id+'</span>'+esc(x.title)+
+    '</span><span class="badge b-'+st+'">'+(STM[st]||st)+'</span>'+
+    '<div class="meta">'+(x.ev&&x.ev!="-"?"събитие "+x.ev+" · ":"")+
+    "отворена "+Math.max(0,x.age)+" дн."+
+    (x.fields["приоритет"]&&x.fields["приоритет"]!=="-"?" · "+x.fields["приоритет"]:"")+
+    '</div>';
+  if(subsOpen&&x.total){
+    s+='<div class="bar"><i style="width:'+Math.round(100*x.ready/x.total)+'%"></i></div>'+
+      '<div class="subs">';
+    for(const b of x.subs){
+      const b0=(b.fields["статус"]||"").split(" ")[0];
+      const cls=b0==="готово"?"готово":b0==="блокирала"?"blocked":b0==="чака"?"waiting":"";
+      s+='<div><span class="sid">'+b.id+'</span><span class="'+cls+'">'+esc(b.desc.slice(0,90))+'</span></div>';
+    } s+="</div>";}
+  return s+"</div>";}
+function waitsList(filterFn){
+  const items=D.waits.filter(filterFn||(()=>true));
+  if(!items.length)return"";
+  return items.map(w=>{const late=(w.age||0)>14;
+    return '<div class="card '+(w.st==="блокирала"?"блокирала":"чака")+'" data-txt="'+esc(w.tid+" "+w.sid+" "+w.desc)+'">'+
+    '<span class="t"><span class="id">'+w.sid+'</span>'+esc(w.desc)+'</span>'+
+    '<div class="meta">'+esc(w.why)+' · '+w.age+' дн.</div></div>';}).join("");
+}
+// ——— ДЕНЯТ ———
+const soon=D.tasks.filter(x=>x.due!==null&&x.due!==undefined&&x.due<=45&&
+  !["приключена"].includes(x.fields["статус"])).sort((a,b)=>a.due-b.due);
+const open=D.tasks.filter(x=>x.fields["статус"]!=="приключена");
+const redList=D.waits.filter(w=>(w.age||0)>14);
+document.getElementById("day").innerHTML=
+ '<div class="chips">'+
+ ['<div class="chip"><b>'+open.length+'</b><span>отворени</span></div>',
+  '<div class="chip"><b style="color:var(--bad)">'+D.waits.filter(w=>w.st==="блокирала").length+'</b><span>блокирали</span></div>',
+  '<div class="chip"><b style="color:var(--wait)">'+D.waits.filter(w=>w.st==="чака").length+'</b><span>изчакаме</span></div>',
+  '<div class="chip"><b style="color:var(--bad)">'+soon.filter(x=>x.due<0).length+'</b><span>просрочени</span></div>'
+ ].join("")+'</div>'+
+ (redList.length?'<div class="red"><b>Червен списък — над 14 дни без движение:</b><br>'+
+   redList.map(w=>"· "+w.sid+" — "+esc(w.desc.slice(0,60))).join("<br>")+'</div>':"")+
+ '<h2>Дедлайни до 45 дни</h2>'+(soon.length?soon.map(x=>card(x)).join(""):
+   '<div class="warn">няма</div>')+
+ '<h2>Календар · следващите дни</h2>'+
+ '<div class="ev"><span class="d">днес</span><span>Курс по безпилотни апарати — 18:00–20:30, 209</span></div>'+
+ '<div class="ev"><span class="d">27.12</span><span>Изход 15:00 — хижа Звезди</span></div>'+
+ '<div class="warn">Календар: Google Calendar, само четене (примерни реда в мокъпа).</div>'+
+ '<h2>Чакаме от</h2>'+waitsList();
+// ——— ТАБЛО ———
+document.getElementById("board").innerHTML='<div class="kan">'+STS.map(st=>
+ '<div class="col"><h3>'+STM[st]+' · '+
+ D.tasks.filter(x=>(x.fields["статус"]||"незапочнала")===st).length+'</h3>'+
+ D.tasks.filter(x=>(x.fields["статус"]||"незапочнала")===st).map(x=>card(x,false)).join("")+
+ '</div>').join("")+'</div>';
+// ——— ПРОЕКТИ ———
+document.getElementById("proj").innerHTML=D.tasks.map(x=>card(x,true)).join("");
+// ——— ХОРА ———
+const byName={};
+for(const w of D.waits){
+  const nm=(w.why.split(/[ ,;+]/)[0]||"нещо").replace(/\(.*?\)/g,"");
+  (byName[nm]=byName[nm]||[]).push(w);}
+document.getElementById("people").innerHTML=Object.entries(byName).map(([n,ws])=>
+ '<h2>'+esc(n)+' · '+ws.length+'</h2>'+ws.map(w=>
+  '<div class="card '+(w.st==="блокирала"?"блокирала":"чака")+'" data-txt="'+
+  esc(w.tid+" "+w.sid+" "+w.desc)+'"><span class="t"><span class="id">'+w.sid+
+  '</span>'+esc(w.desc)+'</span><div class="meta">'+esc(w.why)+' · '+w.age+
+  ' дн.</div></div>').join("")).join("");
+// ——— РЕСУРСИ ———
+document.getElementById("res").innerHTML=D.tasks.filter(x=>
+  x.fields["ресурс"]&&x.fields["ресурс"]!=="-"||x.fields["работна папка"]).map(x=>
+ '<div class="card" data-txt="'+esc(x.id+" "+x.title)+'"><span class="t">'+
+ '<span class="id">'+x.id+'</span>'+esc(x.title)+'</span><div class="meta">'+
+ (x.fields["работна папка"]?"📁 "+esc(x.fields["работна папка"]):"")+
+ (x.fields["ресурс"]&&x.fields["ресурс"]!=="-"?"<br>🔗 "+esc(x.fields["ресурс"]):"")+
+ '</div></div>').join("")||'<div class="warn">не са регистрирани ресурси</div>';
+// ——— табове + търсене ———
+document.getElementById("tabs").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b)return;
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll("main section").forEach(s=>
+    s.classList.toggle("on",s.id===b.dataset.v));});
+document.getElementById("q").addEventListener("input",e=>{
+  const t=e.target.value.toLowerCase();
+  document.querySelectorAll(".card").forEach(c=>
+    c.style.display=!t||c.dataset.txt.toLowerCase().includes(t)?"":"none");});
+</script>
+</body>
+</html>
