@@ -3,3 +3,4 @@ generator/mirror_state.json
 MIRROR_CONFLICT.txt
 __pycache__/
 data/
+backups/

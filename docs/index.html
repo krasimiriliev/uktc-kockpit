@@ -124,7 +124,7 @@ document.getElementById("today").textContent=T;
 document.getElementById("foot").textContent=
   "генерирано "+T+" · източник TASKS.md v3.1 · календар: Google, само четене";
 const esc=s=>(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
-// В10 помощници (тръват преди първия рендер!)
+// В10 помощници — задължително преди първия рендер!
 const LS="kockpitToken", PEND="kockpitPending";
 const PENDING=()=>{try{return JSON.parse(localStorage.getItem(PEND)||"{}")}catch(e){return{}}};
 function savePending(p){localStorage.setItem(PEND,JSON.stringify(p))}

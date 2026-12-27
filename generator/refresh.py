@@ -12,6 +12,10 @@ def run(cmd):
 
 
 if __name__ == "__main__":
+    a = run([sys.executable, os.path.join("generator", "apply.py")])
+    print(a.stdout.strip()[-200:])
+    if a.returncode == 3:
+        sys.exit(3)  # проверката се възрази — нищо не се публикува
     m = run([sys.executable, os.path.join("generator", "mirror.py")])
     if m.returncode != 0:
         print("MIRROR:", m.stdout.strip()[-300:])
@@ -20,11 +24,11 @@ if __name__ == "__main__":
     if r.returncode != 0:
         print("BUILD FAIL:", r.stdout[-300:], r.stderr[-300:])
         sys.exit(1)
-    st = run(["git", "status", "--short", "docs/"])
+    st = run(["git", "status", "--short", "docs/", "outbox.json"])
     if not st.stdout.strip():
         print("няма промяна — без пуш")
         sys.exit(0)
-    run(["git", "add", "docs/"])
+    run(["git", "add", "docs/", "outbox.json"])
     c = run(["git", "commit", "-m", "updates: автоматично обновяване на данните"])
     if c.returncode != 0:
         print("COMMIT FAIL:", c.stdout[-200:], c.stderr[-200:])

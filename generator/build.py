@@ -130,6 +130,7 @@ if __name__ == "__main__":
                               if s["fields"].get("хора", "-") not in ("-", "")})
     import jsons  # В9: четирите JSON-а + кликащи ресурси/хора в DATA
     jsons.build(d, api)
+    d["gen_ts"] = time_now()  # В10: печат на изграждането — по него пада «чака запис»
     json.dump(d, open(os.path.join(WEB, "data.json"), "w",
                       encoding="utf-8"), ensure_ascii=False, indent=1)
     open(os.path.join(WEB, "data.js"), "w", encoding="utf-8").write(
