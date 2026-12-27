@@ -87,28 +87,48 @@ def ids_ok(t):
     return n_sub == parsed
 
 
+def autosweep(t):
+    """В11: проект = приключена, само когато ВСИЧКИТЕ му подточки са готово;
+    махне ли се чек и проектът е бил приключен — връща се в ход."""
+    changed, spans = [], []
+    for m in re.finditer(r"(?m)^(#{1,2} (T\d+) — .*\n(?:.*\n)*?)(?=^#{1,2} T\d+ |\Z)", t):
+        blk, tid = m.group(1), m.group(2)
+        segs = re.findall(r"(?m)^- T\d+\.\d+ .*(?:\n[ \t]+.*)*", blk)
+        if not segs:
+            continue
+        all_ready = all(re.search(r"статус:\s*готово", s) for s in segs)
+        pm = re.search(r"(?m)^статус:\s*([^\n|]+)", blk)
+        if not pm:
+            continue
+        cur = pm.group(1).strip().split()[0] if pm.group(1).strip() else ""
+        new = "приключена" if (all_ready and cur != "приключена") else \
+              ("в_ход" if (not all_ready and cur == "приключена") else None)
+        if new:
+            s = m.start(1) + pm.start(1)
+            raw = pm.group(1)
+            new += " " if raw != raw.rstrip() else ""  # запазва интервала пред |
+            spans.append((s, s + len(raw), new))
+            changed.append("%s→%s" % (tid, new.strip()))
+    for s, e, new in sorted(spans, reverse=True):  # отзад напред — позициите не се местят
+        t = t[:s] + new + t[e:]
+    return t, changed
+
+
 def main():
     git("pull", "--rebase", "--autostash", "origin", "master")
-    if not os.path.exists(OUTBOX):
-        print("няма outbox.json")
-        return 0
-    try:
-        ops = json.load(open(OUTBOX, encoding="utf-8"))
-        assert isinstance(ops, list)
-    except Exception as e:
-        with open(ERRLOG, "a", encoding="utf-8") as f:
-            f.write("%s outbox.json е невалиден JSON: %s — оставен необработен\n"
-                    % (datetime.datetime.now().isoformat(), e))
-        print("outbox.json е невалиден — оставен е на мира, веригата продължава")
-        return 0
-    if not ops:
-        print("опашката е празна")
-        return 0
+    ops = []
+    if os.path.exists(OUTBOX):
+        try:
+            ops = json.load(open(OUTBOX, encoding="utf-8"))
+            assert isinstance(ops, list)
+        except Exception as e:
+            with open(ERRLOG, "a", encoding="utf-8") as f:
+                f.write("%s outbox.json е невалиден JSON: %s — оставен необработен\n"
+                        % (datetime.datetime.now().isoformat(), e))
+            print("outbox.json е невалиден — оставен на мира, веригата продължава")
+            return 0
     t = open(MASTER, encoding="utf-8").read()
-    os.makedirs(BACKUPS, exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y-%m-%d_%H%M%S")
-    bak = os.path.join(BACKUPS, "TASKS-before-%s.md" % stamp)
-    shutil.copyfile(MASTER, bak)
     done, failed = [], []
     today = datetime.date.today().isoformat()
     for op in ops:
@@ -128,7 +148,11 @@ def main():
             done.append(op)
         except Exception as e:
             failed.append((op, str(e)))
-    if done:
+    t, swept = autosweep(t)  # В11: авто-приключване, независимо дали е имало op-и
+    if done or swept:
+        os.makedirs(BACKUPS, exist_ok=True)
+        bak = os.path.join(BACKUPS, "TASKS-before-%s.md" % stamp)
+        shutil.copyfile(MASTER, bak)
         open(MASTER, "w", encoding="utf-8").write(t)
         if not ids_ok(t):
             shutil.copyfile(bak, MASTER)
@@ -136,12 +160,17 @@ def main():
                 f.write("%s ПРОВЕРКА СЕ ВЪЗРАЗИ — всичко върнато от %s\n" % (stamp, bak))
             print("ПРОВЕРКА СЕ ВЪЗРАЗИ — master върнат, op-ите чакат")
             return 3
+    else:
+        print("опашката е празна, авто-метенето без промяна")
+        return 0
     json.dump(failed, open(OUTBOX, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if failed:
         with open(ERRLOG, "a", encoding="utf-8") as f:
             for op, e in failed:
                 f.write("%s %s %s: %s\n" % (stamp, op.get("op"), op.get("id"), e))
-    print("приложени %d, с грешка %d (копие: %s)" % (len(done), len(failed), bak))
+    print("приложени %d, с грешка %d, авто %s (копие: %s)"
+          % (len(done), len(failed), ",".join(swept) or "-",
+             os.path.join(BACKUPS, "TASKS-before-%s.md" % stamp)))
     return 0
 
 
