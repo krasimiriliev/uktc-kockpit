@@ -12,6 +12,10 @@ def run(cmd):
 
 
 if __name__ == "__main__":
+    m = run([sys.executable, os.path.join("generator", "mirror.py")])
+    if m.returncode != 0:
+        print("MIRROR:", m.stdout.strip()[-300:])
+        sys.exit(m.returncode)  # В8: при конфликт на огледалото — нищо не се публикува
     r = run([sys.executable, os.path.join("generator", "build.py")])
     if r.returncode != 0:
         print("BUILD FAIL:", r.stdout[-300:], r.stderr[-300:])

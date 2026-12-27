@@ -1,9 +1,11 @@
 # mockup.py — генератор на uktc-cockpit мокъп (dark) от реалния TASKS.md
 import datetime
 import json
+import os
 import re
 
-SRC = r"H:/My Drive/ADMINISTRATIVNI/CURRENT/TASKS.md"
+# В8: мастерът е TASKS.md в корена на репото; Drive копието е само огледало
+SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "TASKS.md")
 TODAY = datetime.date(2026, 12, 23)
 
 

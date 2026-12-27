@@ -1,2 +1,4 @@
-web/data.json
+TASKS.md
+generator/mirror_state.json
+MIRROR_CONFLICT.txt
 __pycache__/
