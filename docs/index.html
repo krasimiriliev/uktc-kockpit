@@ -262,7 +262,7 @@ async function pushOp(op){
  return true}
 document.addEventListener("change",async e=>{
  const cb=e.target.closest("input[type=checkbox][data-sid]");if(!cb)return;
- const op={op:cb.checked?"done":"undone",id:cb.dataset.sid,ts:Date.now()};
+ const op={op:cb.checked?"done":"undone",id:cb.dataset.sid,ts:Math.floor(Date.now()/1000)};
  if(await pushOp(op)){const p=PENDING();p[op.id]={op:op.op,ts:op.ts};savePending(p);
   cb.closest(".subline").classList.add("pend");}});
 document.getElementById("cfg").onclick=()=>{
@@ -273,7 +273,7 @@ document.addEventListener("click",async e=>{
  if(e.target.id!=="newres")return;
  const id=(prompt("Номер на задачата (Tn.n или Tn):")||"").trim();if(!id)return;
  const tx=(prompt("Линк или пълен път до ресурса:")||"").trim();if(!tx)return;
- if(await pushOp({op:"res_add",id:id,text:tx,ts:Date.now()}))
+ if(await pushOp({op:"res_add",id:id,text:tx,ts:Math.floor(Date.now()/1000)}))
   alert("Записано в опашката — влиза в TASKS.md при следващо опресняване.");});
 </script>
 </body>
