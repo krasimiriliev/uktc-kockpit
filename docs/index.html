@@ -213,7 +213,7 @@ document.getElementById("res").innerHTML=(()=>{const R=D.RESOURCES||{};
   (r.url?'<a href="'+r.url+'" target="_blank" rel="noopener">'+esc(r.text.slice(0,90))+'</a>'
         :esc(r.text))+'</span>'+
   '<div class="meta">'+r.tasks.map(t=>'<span class="id">'+t+'</span>').join(" ")+
-  (r.url?"":" · без връзка — провери пътя в TASKS.md")+'</div></div>';}).join("");
+  (r.url?"":" · без връзка — провери пътя в TASKS.md")+'</div></div>').join("");})();
 // ——— табове + търсене ———
 document.getElementById("tabs").addEventListener("click",e=>{
   const b=e.target.closest("button"); if(!b)return;
