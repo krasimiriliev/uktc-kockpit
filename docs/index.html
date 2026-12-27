@@ -60,6 +60,11 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--gold
 .subs{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;
   font-size:13.5px;color:var(--dim)}
 .subs div{padding:3px 0} .subs .sid{color:var(--dim);margin-right:6px}
+.subline{display:flex;gap:6px;align-items:baseline}
+.cb input{width:17px;height:17px;accent-color:var(--ok);flex:0 0 auto;transform:translateY(2px)}
+.pend{opacity:.5}
+header #cfg{background:none;border:none;font-size:16px;cursor:pointer}
+.rbtn{background:#141926;color:var(--brand);border:1px solid var(--brand);border-radius:8px;padding:8px 14px;margin:0 0 10px;font-size:14px}
 .subs .готово{color:var(--ok)} .subs .blocked{color:var(--bad)} .subs .waiting{color:var(--wait)}
 .kan{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
 .col{min-width:270px;flex:1;background:var(--panel2);border:1px solid var(--line);
@@ -84,6 +89,7 @@ footer{color:#39415a;text-align:center;font-size:12px;padding:18px}
 <header>
   <span class="logo">⬢ UKTC Кокпит</span><span class="date" id="today"></span>
   <input id="q" placeholder="търсене по текст или номер…" autocomplete="off">
+  <button id="cfg" title="GitHub ключ за запис">⚙️</button>
 </header>
 <nav id="tabs">
   <button data-v="day" class="on">Денят</button>
@@ -145,7 +151,10 @@ function card(x,subsOpen){
     for(const b of x.subs){
       const b0=(b.fields["статус"]||"").split(" ")[0];
       const cls=b0==="готово"?"готово":b0==="блокирала"?"blocked":b0==="чака"?"waiting":"";
-      s+='<div><span class="sid">'+b.id+'</span><span class="'+cls+'">'+esc(b.desc.slice(0,90))+'</span></div>';
+      const pd=PENDING()[b.id];
+      const ck=b0==="готово"||pd&&pd.op==="done";
+      s+='<div class="subline'+(pd?' pend':'')+'"><label class="cb"><input type="checkbox" data-sid="'+b.id+'"'+(ck?' checked':'')+'></label>'+
+        '<span class="sid">'+b.id+'</span><span class="'+cls+'">'+esc(b.desc.slice(0,90))+'</span></div>';
     } s+="</div>";}
   return s+"</div>";}
 function waitsList(filterFn){
@@ -208,7 +217,7 @@ document.getElementById("res").innerHTML=(()=>{const R=D.RESOURCES||{};
  const rows=Object.values(R).sort((a,b)=>(order.indexOf(a.kind)-order.indexOf(b.kind))||
    a.text.localeCompare(b.text,"bg"));
  if(!rows.length)return'<div class="warn">не са регистрирани ресурси</div>';
- return rows.map(r=>'<div class="card" data-txt="'+esc(r.text+" "+r.tasks.join(" "))+'">'+
+ return '<button id="newres" class="rbtn">➕ нов ресурс</button>'+rows.map(r=>'<div class="card" data-txt="'+esc(r.text+" "+r.tasks.join(" "))+'">'+
   '<span class="t">'+(ICONK[r.kind]||"🔗")+" "+
   (r.url?'<a href="'+r.url+'" target="_blank" rel="noopener">'+esc(r.text.slice(0,90))+'</a>'
         :esc(r.text))+'</span>'+
@@ -224,6 +233,47 @@ document.getElementById("q").addEventListener("input",e=>{
   const t=e.target.value.toLowerCase();
   document.querySelectorAll(".card").forEach(c=>
     c.style.display=!t||c.dataset.txt.toLowerCase().includes(t)?"":"none");});
+// ——— В10: чек-боксове и «нов ресурс» през outbox (GitHub Contents API) ———
+const LS="kockpitToken", PEND="kockpitPending";
+const PENDING=()=>{try{return JSON.parse(localStorage.getItem(PEND)||"{}")}catch(e){return{}}};
+function savePending(p){localStorage.setItem(PEND,JSON.stringify(p))}
+(function(){if(!D.gen_ts)return;const p=PENDING();let ch=false;
+ for(const k in p)if(p[k].ts<D.gen_ts){delete p[k];ch=true}
+ if(ch)savePending(p);
+ const doneNow=new Set();for(const x of D.tasks)for(const b of x.subs)
+  if((b.fields["статус"]||"").startsWith("готово"))doneNow.add(b.id);
+ for(const k in PENDING())if(doneNow.has(k)&&PENDING()[k].op==="done")delete PENDING()[k];})();
+const API="https://api.github.com/repos/krasimiriliev/uktc-kockpit/contents/outbox.json";
+async function pushOp(op){
+ const tkn=localStorage.getItem(LS);
+ if(!tkn){alert("Първо натисни ⚙️ и постави GitHub ключ (fine-grained, само този repo, Contents:RW)");return false}
+ let sha=null,arr=[];
+ const g=await fetch(API,{headers:{Accept:"application/vnd.github+json",Authorization:"token "+tkn}});
+ if(g.status==200){const j=await g.json();sha=j.sha;
+  try{arr=JSON.parse(decodeURIComponent(escape(atob(j.content))))}catch(e){arr=[]}}
+ arr.push(op);
+ const body=Object.assign({message:"опашка: "+op.op+" "+op.id,
+  content:btoa(unescape(encodeURIComponent(JSON.stringify(arr,null,1))))},sha?{sha}:{})
+ const r=await fetch(API,{method:"PUT",
+  headers:{Accept:"application/vnd.github+json",Authorization:"token "+tkn},
+  body:JSON.stringify(body)});
+ if(!r.ok){alert("GitHub отказа: "+(await r.text()).slice(0,140));return false}
+ return true}
+document.addEventListener("change",async e=>{
+ const cb=e.target.closest("input[type=checkbox][data-sid]");if(!cb)return;
+ const op={op:cb.checked?"done":"undone",id:cb.dataset.sid,ts:Date.now()};
+ if(await pushOp(op)){const p=PENDING();p[op.id]={op:op.op,ts:op.ts};savePending(p);
+  cb.closest(".subline").classList.add("pend");}});
+document.getElementById("cfg").onclick=()=>{
+ const v=prompt("GitHub ключ (fine-grained, Contents:RW за uktc-kockpit; празно = изтриване):",
+  localStorage.getItem(LS)?"••••":"");
+ if(v==="")localStorage.removeItem(LS);else if(v)localStorage.setItem(LS,v)};
+document.addEventListener("click",async e=>{
+ if(e.target.id!=="newres")return;
+ const id=(prompt("Номер на задачата (Tn.n или Tn):")||"").trim();if(!id)return;
+ const tx=(prompt("Линк или пълен път до ресурса:")||"").trim();if(!tx)return;
+ if(await pushOp({op:"res_add",id:id,text:tx,ts:Date.now()}))
+  alert("Записано в опашката — влиза в TASKS.md при следващо опресняване.");});
 </script>
 </body>
 </html>
