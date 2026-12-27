@@ -124,6 +124,10 @@ document.getElementById("today").textContent=T;
 document.getElementById("foot").textContent=
   "генерирано "+T+" · източник TASKS.md v3.1 · календар: Google, само четене";
 const esc=s=>(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
+// В10 помощници (тръват преди първия рендер!)
+const LS="kockpitToken", PEND="kockpitPending";
+const PENDING=()=>{try{return JSON.parse(localStorage.getItem(PEND)||"{}")}catch(e){return{}}};
+function savePending(p){localStorage.setItem(PEND,JSON.stringify(p))}
 const dleft=x=>{ // days to deadline
   const d=x.due; if(d===null||d===undefined)return"";
   const c=d<0?" Просрочено "+(-d)+" дн.":(d===0?" Днес!":" Още "+d+" дн.");
@@ -234,9 +238,6 @@ document.getElementById("q").addEventListener("input",e=>{
   document.querySelectorAll(".card").forEach(c=>
     c.style.display=!t||c.dataset.txt.toLowerCase().includes(t)?"":"none");});
 // ——— В10: чек-боксове и «нов ресурс» през outbox (GitHub Contents API) ———
-const LS="kockpitToken", PEND="kockpitPending";
-const PENDING=()=>{try{return JSON.parse(localStorage.getItem(PEND)||"{}")}catch(e){return{}}};
-function savePending(p){localStorage.setItem(PEND,JSON.stringify(p))}
 (function(){if(!D.gen_ts)return;const p=PENDING();let ch=false;
  for(const k in p)if(p[k].ts<D.gen_ts){delete p[k];ch=true}
  if(ch)savePending(p);
