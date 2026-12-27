@@ -14,4 +14,4 @@ TEST A: ръчен ред в Drive огледалото → КОНФЛИКТ, с
 чрез walk + кеш drive_id_cache.json, с транслитерация (КОМИСИИ И ПРАВИЛА ->
 KOMISII_PRAVILA). Писма -> gmail търсене from:/after:. UI: Ресурси = 14/22 с
 връзка, Хора = mailto/тел + задачи. Поправен замръзнал TODAY (беше 23.12!).
-Изчистен CKEJ stray «首次» в PEOPLE.md. data/ е в .gitignore (репото е PUBLIC).
+Изчистена CJK грешка «首次» в PEOPLE.md. data/ е в .gitignore (репото е PUBLIC).
