@@ -6,7 +6,7 @@ import re
 
 # В8: мастерът е TASKS.md в корена на репото; Drive копието е само огледало
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "TASKS.md")
-TODAY = datetime.date(2026, 12, 23)
+TODAY = datetime.date.today()  # В9: жива дата — поправен замръзнал калъп от 23.12
 
 
 def parse():

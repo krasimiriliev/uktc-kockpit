@@ -8,3 +8,10 @@ generator/mirror.py с предпазител (хеш-сверка, конфли
 нищо не се трие); mockup.SRC → мастер TASKS.md; refresh.py пуска mirror преди build.
 TEST A: ръчен ред в Drive огледалото → КОНФЛИКТ, спрян. TEST B: връщане → синхрон, сигналът изчистен.
 Резервни копия: %LOCALAPPDATA%/hermes/backups/cockpit-2026-12-27/ (репо + TASKS.md + PEOPLE.md).
+
+27.12 — В9: generator/jsons.py пише data/{projects,tasks,resources,people}.json
+(референция само по Tn.n; T0 «Разни» винаги присъства). Drive-пътища -> web линки
+чрез walk + кеш drive_id_cache.json, с транслитерация (КОМИСИИ И ПРАВИЛА ->
+KOMISII_PRAVILA). Писма -> gmail търсене from:/after:. UI: Ресурси = 14/22 с
+връзка, Хора = mailto/тел + задачи. Поправен замръзнал TODAY (беше 23.12!).
+Изчистен CKEJ stray «首次» в PEOPLE.md. data/ е в .gitignore (репото е PUBLIC).
