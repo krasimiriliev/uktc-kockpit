@@ -130,7 +130,18 @@ if __name__ == "__main__":
                               if s["fields"].get("хора", "-") not in ("-", "")})
     import jsons  # В9: четирите JSON-а + кликащи ресурси/хора в DATA
     jsons.build(d, api)
-    d["gen_ts"] = time_now()  # В10: печат на изграждането — по него пада «чака запис»
+    # В12: печат на изграждането САМО при истинска промяна в данните — иначе
+    # старият gen_ts стои и файловете излизат байт-идентични: нула празни комити.
+    def _body(x):
+        return json.dumps({k: v for k, v in x.items() if k != "gen_ts"},
+                          sort_keys=True, ensure_ascii=False)
+    old = None
+    try:
+        old = json.load(open(os.path.join(WEB, "data.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        pass
+    d["gen_ts"] = (old.get("gen_ts") if old is not None and _body(old) == _body(d)
+                   else time_now())
     json.dump(d, open(os.path.join(WEB, "data.json"), "w",
                       encoding="utf-8"), ensure_ascii=False, indent=1)
     open(os.path.join(WEB, "data.js"), "w", encoding="utf-8").write(

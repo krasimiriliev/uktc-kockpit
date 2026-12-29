@@ -1,4 +1,5 @@
 # refresh.py — крон-обновител: пресъздава данните и пуш само при промяна
+# В12 (Красимир 29.12.2026): точните конзолни текстове; празни комити — забранени.
 import os
 import subprocess
 import sys
@@ -12,9 +13,10 @@ def run(cmd):
 
 
 if __name__ == "__main__":
+    print("Проверка за актуализации на задачите.")
     a = run([sys.executable, os.path.join("generator", "apply.py")])
-    print(a.stdout.strip()[-200:])
     if a.returncode == 3:
+        print(a.stdout.strip()[-200:])
         sys.exit(3)  # проверката се възрази — нищо не се публикува
     m = run([sys.executable, os.path.join("generator", "mirror.py")])
     if m.returncode != 0:
@@ -26,13 +28,15 @@ if __name__ == "__main__":
         sys.exit(1)
     st = run(["git", "status", "--short", "docs/", "outbox.json"])
     if not st.stdout.strip():
-        print("няма промяна — без пуш")
+        print("Няма нови задачи.")
         sys.exit(0)
+    print("Има актуализирана(и) задача(и).")
     run(["git", "add", "docs/", "outbox.json"])
-    c = run(["git", "commit", "-m", "updates: автоматично обновяване на данните"])
+    c = run(["git", "commit", "-m", "updates: актуализирани данни"])
     if c.returncode != 0:
         print("COMMIT FAIL:", c.stdout[-200:], c.stderr[-200:])
         sys.exit(1)
     p = run(["git", "push", "origin", "master"])
-    print("PUSH" if p.returncode == 0 else "PUSH FAIL " + p.stderr[-300:],
-          "|", st.stdout.count("\n"), "файла")
+    if p.returncode != 0:
+        print("PUSH FAIL " + p.stderr[-300:])
+        sys.exit(1)
